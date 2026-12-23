@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Star Citizen system map</title>
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="/sc-3d-map/assets/index-D8YGXsRC.js"></script>
-    <link rel="stylesheet" crossorigin href="/sc-3d-map/assets/index-S-JWjj9b.css">
+    <script type="module" crossorigin src="/sc-3d-map/assets/index-BduTg2ZR.js"></script>
+    <link rel="stylesheet" crossorigin href="/sc-3d-map/assets/index-DL7uUrMC.css">
   </head>
   <body>
     <div id="app">
@@ -32,12 +32,14 @@
           </label>
           <div class="filters">
             <label><input id="show-locations" type="checkbox" checked /> Stations and cities</label>
-            <label><input id="show-outposts" type="checkbox" /> Outposts and facilities</label>
+            <label><input id="show-outposts" type="checkbox" checked /> Outposts and facilities</label>
             <label><input id="show-hidden" type="checkbox" /> Hidden community locations</label>
             <label><input id="show-minor" type="checkbox" /> Asteroids and points of interest</label>
           </div>
           <div class="legend" aria-label="Marker icons">
             <p><span class="marker-icon marker-station" aria-hidden="true"></span> Station</p>
+            <p><span class="marker-icon marker-base" aria-hidden="true"></span> Planetary base</p>
+            <p><span class="marker-icon marker-city" aria-hidden="true"></span> Landing zone</p>
             <p><span class="marker-icon marker-poi" aria-hidden="true"></span> Point of interest</p>
             <p><span class="marker-icon marker-qt" aria-hidden="true"></span> Quantum-valid asteroid</p>
             <p class="muted">Guild hall hubs are not a location type in this map data, so no guild hall icon is assigned.</p>
