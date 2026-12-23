@@ -402,7 +402,7 @@ for (let i = 0; i < 700; i += 1) {
 starfield.geometry.setAttribute("position", new THREE.Float32BufferAttribute(stars, 3));
 
 async function boot() {
-  const response = await fetch("./data/map.json");
+  const response = await fetch(`${import.meta.env.BASE_URL}data/map.json`);
   catalog = await response.json();
   resize();
   renderSystem();

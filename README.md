@@ -22,6 +22,8 @@ npm run dev
 
 Open `http://127.0.0.1:5173`.
 
+The production build uses the base path `/sc-3d-map/` so it can be served from the project GitHub Pages URL.
+
 ## Data
 
 `public/data/map.json` is a static snapshot. The browser does not call RSI endpoints.
