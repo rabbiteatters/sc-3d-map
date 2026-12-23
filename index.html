@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Star Citizen system map</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Unofficial fan map</p>
+          <h1>Stanton, Pyro, and Nyx</h1>
+        </div>
+        <nav class="systems" aria-label="Star systems">
+          <button type="button" data-system="stanton" class="active">Stanton</button>
+          <button type="button" data-system="pyro">Pyro</button>
+          <button type="button" data-system="nyx">Nyx</button>
+          <button type="button" id="system-view">Whole system</button>
+        </nav>
+      </header>
+
+      <main class="layout">
+        <aside class="panel left">
+          <label class="search">
+            <span>Find a location</span>
+            <input id="search" type="search" placeholder="Planet, moon, station, facility" />
+          </label>
+          <div class="filters">
+            <label><input id="show-locations" type="checkbox" checked /> Stations and cities</label>
+            <label><input id="show-outposts" type="checkbox" /> Outposts and facilities</label>
+            <label><input id="show-hidden" type="checkbox" /> Hidden community locations</label>
+            <label><input id="show-minor" type="checkbox" /> Asteroids and points of interest</label>
+          </div>
+          <div id="list" class="list" role="listbox" aria-label="Locations"></div>
+        </aside>
+
+        <section class="stage">
+          <canvas id="map"></canvas>
+          <p class="stage-note" id="stage-note">Loading map data…</p>
+        </section>
+
+        <aside class="panel right" id="details" aria-live="polite">
+          <p class="muted">Select a star, planet, moon, or location.</p>
+        </aside>
+      </main>
+
+      <footer class="footer">
+        <p>
+          Unofficial fan site. Not affiliated with Cloud Imperium Rights or Roberts Space Industries.
+          Made by the community. Lore and system structure come from
+          <a href="https://robertsspaceindustries.com/galactapedia" target="_blank" rel="noreferrer">RSI Galactapedia</a>
+          and the
+          <a href="https://robertsspaceindustries.com/en/starmap" target="_blank" rel="noreferrer">Ark Starmap</a>.
+          Meter positions and the current location list are community game data from the
+          <a href="https://api.star-citizen.wiki/developers" target="_blank" rel="noreferrer">Star Citizen Wiki API</a>,
+          game version 4.10.3-LIVE.13165946.
+        </p>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
