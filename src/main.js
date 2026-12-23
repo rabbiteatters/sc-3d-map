@@ -455,6 +455,20 @@ for (const button of document.querySelectorAll("[data-system]")) {
   });
 }
 
+const layoutEl = document.querySelector(".layout");
+const sidebarToggle = document.querySelector("#sidebar-toggle");
+
+function setSidebarHidden(hidden) {
+  layoutEl.classList.toggle("sidebar-hidden", hidden);
+  sidebarToggle.setAttribute("aria-expanded", hidden ? "false" : "true");
+  sidebarToggle.textContent = hidden ? "Show locations" : "Hide locations";
+  requestAnimationFrame(() => resize());
+}
+
+sidebarToggle.addEventListener("click", () => {
+  setSidebarHidden(!layoutEl.classList.contains("sidebar-hidden"));
+});
+
 document.querySelector("#system-view").addEventListener("click", () => {
   focusId = null;
   selectedId = null;

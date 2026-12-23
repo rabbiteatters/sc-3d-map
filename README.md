@@ -7,6 +7,7 @@ This is an unofficial fan site. It is not affiliated with Cloud Imperium Rights 
 ## What the map shows
 
 - Stars, planets, moons, belts, cities, stations, and other catalogued locations
+- A Hide locations control that collapses the left sidebar so the map can use that space, and shows the sidebar again
 - Orbit circles for planets and moons that have a community position and a positioned parent. Each circle is centered on the parent and passes through the body's current position. Bodies without a position get no circle.
 - RSI Galactapedia lore and Ark Starmap fields where those sources publish them
 - Community meter positions from the Star Citizen Wiki API, game version `4.10.3-LIVE.13165946`

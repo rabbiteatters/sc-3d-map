@@ -15,6 +15,7 @@
           <h1>Stanton, Pyro, and Nyx</h1>
         </div>
         <nav class="systems" aria-label="Star systems">
+          <button type="button" id="sidebar-toggle" aria-controls="location-sidebar" aria-expanded="true">Hide locations</button>
           <button type="button" data-system="stanton" class="active">Stanton</button>
           <button type="button" data-system="pyro">Pyro</button>
           <button type="button" data-system="nyx">Nyx</button>
@@ -23,7 +24,7 @@
       </header>
 
       <main class="layout">
-        <aside class="panel left">
+        <aside class="panel left" id="location-sidebar">
           <label class="search">
             <span>Find a location</span>
             <input id="search" type="search" placeholder="Planet, moon, station, facility" />
