@@ -7,6 +7,8 @@ const LOCATION_KINDS = new Set(["LandingZone", "Manmade", "Manmade_VisibleOnInte
 const OUTPOST_KINDS = new Set(["Outpost", "Outpost_InvalidQT"]);
 const MINOR_KINDS = new Set(["Asteroid", "Asteroid_ValidQT", "PointOfInterest", "Anomaly", "NavPoint", "JumpPoint"]);
 const STATION_ICON_KINDS = new Set(["Space station", "Manmade_VisibleOnInteraction"]);
+const BASE_ICON_KINDS = new Set(["Outpost", "Outpost_InvalidQT"]);
+const CITY_ICON_KINDS = new Set(["LandingZone", "UEE city", "Sealed settlement"]);
 
 const canvas = document.querySelector("#map");
 const listEl = document.querySelector("#list");
@@ -67,6 +69,8 @@ const KIND_LABELS = {
 function iconKind(kind) {
   if (kind === "PointOfInterest") return "poi";
   if (STATION_ICON_KINDS.has(kind)) return "station";
+  if (BASE_ICON_KINDS.has(kind)) return "base";
+  if (CITY_ICON_KINDS.has(kind)) return "city";
   if (kind === "Asteroid_ValidQT") return "qt";
   return null;
 }
@@ -300,7 +304,7 @@ function renderSystem() {
   if (star) sunLight.position.copy(star.position);
 
   const focusNote = focus ? ` Focused on ${focus.name} and locations whose community parent is ${focus.name}.` : "";
-  noteEl.textContent = `${system.name}: ${bodies.length} listed items.${focusNote} Markers and orbit circles use community meter positions, scaled for display. Each circle is centered on the parent and passes through the body. Station, point-of-interest, and quantum-valid asteroid icons are original drawings based on public marker references, not copied game art. Manmade is a mixed community type, so those markers stay as spheres. This snapshot has no guild hall location type. Bodies without a community position stay in the list and are not placed in the view.`;
+  noteEl.textContent = `${system.name}: ${bodies.length} listed items.${focusNote} Markers and orbit circles use community meter positions, scaled for display. Each circle is centered on the parent and passes through the body. Station markers are an original bracket frame with a short bar on each side. Planetary bases use an original partial hexagon, and landing zones use an original closed hexagon. Manmade is a mixed community type, so those markers stay as spheres. Bodies without a community position stay in the list and are not placed in the view.`;
   renderList(bodies);
   if (selectedId) {
     const selected = system.bodies.find((body) => body.id === selectedId);
