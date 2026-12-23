@@ -45,6 +45,9 @@ html, body, #app {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 h1, h2, h3 { margin: 0; font-weight: 600; }
@@ -121,6 +124,52 @@ button, input { font: inherit; }
   text-align: left;
   display: grid;
   gap: 2px;
+}
+
+.list strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.legend p { margin: 0; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.legend .muted { display: block; }
+
+.marker-icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  display: inline-block;
+  background: center / contain no-repeat;
+}
+
+.map-marker {
+  width: 22px;
+  height: 22px;
+  flex-basis: 22px;
+}
+
+.map-marker.marker-qt {
+  width: 12px;
+  height: 12px;
+}
+
+.marker-poi {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><polygon points='8,1.5 14.5,8 8,14.5 1.5,8' fill='none' stroke='%2371b9e7' stroke-width='1.6'/></svg>");
+}
+
+.marker-station {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2371b9e7' stroke-width='1.6'><path d='M1.5 5 V1.5 H5'/><path d='M11 1.5 H14.5 V5'/><path d='M1.5 11 V14.5 H5'/><path d='M11 14.5 H14.5 V11'/></svg>");
+}
+
+.marker-qt {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='2.4' fill='%2371b9e7'/></svg>");
 }
 
 .list small { color: var(--muted); }

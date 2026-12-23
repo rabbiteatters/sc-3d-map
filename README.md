@@ -8,6 +8,7 @@ This is an unofficial fan site. It is not affiliated with Cloud Imperium Rights 
 
 - Stars, planets, moons, belts, cities, stations, and other catalogued locations
 - A Hide locations control that collapses the left sidebar so the map can use that space, and shows the sidebar again
+- Original marker icons for community types that match a public reference: points of interest use a diamond, space stations and `Manmade_VisibleOnInteraction` stations use a corner-bracket square, and `Asteroid_ValidQT` locations use a simple dot. The `Manmade` type mixes stations with comm arrays, gateways, and other structures, so those markers stay as spheres. This snapshot has no guild hall location type, so no guild hall icon is assigned. Icons are drawn in the app and are not copied game art.
 - Orbit circles for planets and moons that have a community position and a positioned parent. Each circle is centered on the parent and passes through the body's current position. Bodies without a position get no circle.
 - RSI Galactapedia lore and Ark Starmap fields where those sources publish them
 - Community meter positions from the Star Citizen Wiki API, game version `4.10.3-LIVE.13165946`

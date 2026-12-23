@@ -6,6 +6,7 @@ const MAJOR = new Set(["Star", "Planet", "Moon", "LandingZone", "Manmade", "Manm
 const LOCATION_KINDS = new Set(["LandingZone", "Manmade", "Manmade_VisibleOnInteraction", "Space station", "UEE city", "Sealed settlement"]);
 const OUTPOST_KINDS = new Set(["Outpost", "Outpost_InvalidQT"]);
 const MINOR_KINDS = new Set(["Asteroid", "Asteroid_ValidQT", "PointOfInterest", "Anomaly", "NavPoint", "JumpPoint"]);
+const STATION_ICON_KINDS = new Set(["Space station", "Manmade_VisibleOnInteraction"]);
 
 const canvas = document.querySelector("#map");
 const listEl = document.querySelector("#list");
@@ -54,14 +55,27 @@ let orbits = [];
 
 const KIND_LABELS = {
   LandingZone: "Landing zone",
-  Manmade: "Station",
+  Manmade: "Manmade",
   Manmade_VisibleOnInteraction: "Station",
   Outpost_InvalidQT: "Outpost",
-  Asteroid_ValidQT: "Asteroid",
+  Asteroid_ValidQT: "Quantum-valid asteroid",
   PointOfInterest: "Point of interest",
   JumpPoint: "Jump point",
   NavPoint: "Nav point",
 };
+
+function iconKind(kind) {
+  if (kind === "PointOfInterest") return "poi";
+  if (STATION_ICON_KINDS.has(kind)) return "station";
+  if (kind === "Asteroid_ValidQT") return "qt";
+  return null;
+}
+
+function iconMarkup(kind) {
+  const key = iconKind(kind);
+  if (!key) return "";
+  return `<span class="marker-icon marker-${key}" aria-hidden="true"></span>`;
+}
 
 function kindLabel(kind) {
   return KIND_LABELS[kind] || kind;
@@ -134,8 +148,8 @@ function markerRadius(kind) {
 
 function clearMarkers() {
   for (const marker of markers) {
-    marker.geometry.dispose();
-    marker.material.dispose();
+    marker.geometry?.dispose();
+    marker.material?.dispose();
     markerRoot.remove(marker);
   }
   for (const orbit of orbits) {
@@ -241,18 +255,31 @@ function renderSystem() {
   for (const body of shown) {
     const pos = body.community?.position;
     if (!pos) continue;
+    const icon = iconKind(body.kind);
     const mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(markerRadius(body.kind), 20, 16),
-      new THREE.MeshStandardMaterial({
-        color: markerColor(body.kind),
-        emissive: body.kind === "Star" ? 0x6a4a12 : 0x000000,
-        roughness: 0.7,
-      })
+      new THREE.SphereGeometry(icon ? 0.55 : markerRadius(body.kind), 20, 16),
+      icon
+        ? new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+        : new THREE.MeshStandardMaterial({
+            color: markerColor(body.kind),
+            emissive: body.kind === "Star" ? 0x6a4a12 : 0x000000,
+            roughness: 0.7,
+          })
     );
     mesh.position.set((pos.x - origin.x) * scale, (pos.z - origin.z) * scale, (pos.y - origin.y) * scale);
     mesh.userData.bodyId = body.id;
     markerRoot.add(mesh);
     markers.push(mesh);
+
+    if (icon) {
+      const badge = document.createElement("div");
+      badge.className = `map-marker marker-icon marker-${icon}`;
+      badge.title = body.name || "";
+      const tag = new CSS2DObject(badge);
+      tag.position.copy(mesh.position);
+      markerRoot.add(tag);
+      labels.push(tag);
+    }
 
     if (body.kind === "Star" || body.kind === "Planet" || body.kind === "Moon" || body.id === selectedId) {
       const label = document.createElement("div");
@@ -260,7 +287,7 @@ function renderSystem() {
       label.textContent = body.name;
       const tag = new CSS2DObject(label);
       tag.position.copy(mesh.position);
-      tag.position.y += markerRadius(body.kind) + 0.35;
+      tag.position.y += (icon ? 1.1 : markerRadius(body.kind)) + 0.35;
       markerRoot.add(tag);
       labels.push(tag);
     }
@@ -273,7 +300,7 @@ function renderSystem() {
   if (star) sunLight.position.copy(star.position);
 
   const focusNote = focus ? ` Focused on ${focus.name} and locations whose community parent is ${focus.name}.` : "";
-  noteEl.textContent = `${system.name}: ${bodies.length} listed items.${focusNote} Markers and orbit circles use community meter positions, scaled for display. Each circle is centered on the parent and passes through the body. Marker colors are display labels, not RSI artwork. Bodies without a community position stay in the list and are not placed in the view.`;
+  noteEl.textContent = `${system.name}: ${bodies.length} listed items.${focusNote} Markers and orbit circles use community meter positions, scaled for display. Each circle is centered on the parent and passes through the body. Station, point-of-interest, and quantum-valid asteroid icons are original drawings based on public marker references, not copied game art. Manmade is a mixed community type, so those markers stay as spheres. This snapshot has no guild hall location type. Bodies without a community position stay in the list and are not placed in the view.`;
   renderList(bodies);
   if (selectedId) {
     const selected = system.bodies.find((body) => body.id === selectedId);
@@ -290,7 +317,7 @@ function renderList(bodies) {
     button.type = "button";
     button.dataset.id = body.id;
     button.className = body.id === selectedId ? "active" : "";
-    button.innerHTML = `<strong>${escapeHtml(body.name || "Unnamed")}</strong><small>${escapeHtml(kindLabel(body.kind))}${body.parentName ? " · " + escapeHtml(body.parentName) : ""}${body.community?.position ? "" : " · position unavailable"}</small>`;
+    button.innerHTML = `<strong>${iconMarkup(body.kind)}${escapeHtml(body.name || "Unnamed")}</strong><small>${escapeHtml(kindLabel(body.kind))}${body.parentName ? " · " + escapeHtml(body.parentName) : ""}${body.community?.position ? "" : " · position unavailable"}</small>`;
     button.addEventListener("click", () => selectBody(body.id, true));
     listEl.appendChild(button);
   }
@@ -357,7 +384,7 @@ function showDetails(body) {
   const pos = community.position;
   const floor = body.floorplan || {};
   detailsEl.innerHTML = `
-    <p class="eyebrow">${escapeHtml(kindLabel(body.kind))}</p>
+    <p class="eyebrow">${iconMarkup(body.kind)}${escapeHtml(kindLabel(body.kind))}</p>
     <h2>${escapeHtml(body.name || "Unnamed")}</h2>
     <p class="muted">${escapeHtml(body.parentName ? "Parent: " + body.parentName : "Parent unavailable")}</p>
     <h3>RSI planetary or location info</h3>
