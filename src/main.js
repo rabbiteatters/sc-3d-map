@@ -50,6 +50,7 @@ let selectedId = null;
 let focusId = null;
 let markers = [];
 let labels = [];
+let orbits = [];
 
 const KIND_LABELS = {
   LandingZone: "Landing zone",
@@ -137,9 +138,69 @@ function clearMarkers() {
     marker.material.dispose();
     markerRoot.remove(marker);
   }
+  for (const orbit of orbits) {
+    orbit.geometry.dispose();
+    orbit.material.dispose();
+    markerRoot.remove(orbit);
+  }
   for (const label of labels) markerRoot.remove(label);
   markers = [];
+  orbits = [];
   labels = [];
+}
+
+function displayPoint(pos, origin, scale) {
+  return new THREE.Vector3((pos.x - origin.x) * scale, (pos.z - origin.z) * scale, (pos.y - origin.y) * scale);
+}
+
+function parentBody(system, body) {
+  if (!body.parentName) return null;
+  return system.bodies.find((item) => item.name === body.parentName && item.community?.position) || null;
+}
+
+function orbitCircle(system, body, origin, scale, viewRadius) {
+  if (body.kind !== "Planet" && body.kind !== "Moon") return null;
+  const pos = body.community?.position;
+  const parent = parentBody(system, body);
+  if (!pos || !parent) return null;
+
+  const center = displayPoint(parent.community.position, origin, scale);
+  const point = displayPoint(pos, origin, scale);
+  const radial = point.clone().sub(center);
+  const radius = radial.length();
+  if (radius < 1e-6) return null;
+  if (viewRadius && radius > viewRadius * 1.2) return null;
+
+  const up = new THREE.Vector3(0, 1, 0);
+  let normal = up.clone();
+  if (Math.abs(radial.clone().normalize().dot(up)) > 0.98) normal = new THREE.Vector3(1, 0, 0);
+  const axisU = radial.clone().normalize();
+  const axisV = new THREE.Vector3().crossVectors(normal, axisU).normalize();
+  const planeNormal = new THREE.Vector3().crossVectors(axisU, axisV).normalize();
+  axisV.crossVectors(planeNormal, axisU).normalize();
+
+  const segments = 128;
+  const points = [];
+  for (let i = 0; i <= segments; i += 1) {
+    const angle = (i / segments) * Math.PI * 2;
+    points.push(
+      center
+        .clone()
+        .addScaledVector(axisU, Math.cos(angle) * radius)
+        .addScaledVector(axisV, Math.sin(angle) * radius)
+    );
+  }
+
+  const line = new THREE.LineLoop(
+    new THREE.BufferGeometry().setFromPoints(points),
+    new THREE.LineBasicMaterial({
+      color: body.kind === "Moon" ? 0x8ea0b5 : 0x6f87a3,
+      transparent: true,
+      opacity: body.kind === "Moon" ? 0.85 : 0.7,
+    })
+  );
+  line.userData.bodyId = body.id;
+  return line;
 }
 
 function focusBody(system) {
@@ -162,6 +223,20 @@ function renderSystem() {
   const scaleBodies = shown.filter((body) => body.community?.position && (focus || body.kind === "Star" || body.kind === "Planet" || body.kind === "Moon" || LOCATION_KINDS.has(body.kind)));
   const scale = displayScale(origin, scaleBodies.length ? scaleBodies : shown);
   clearMarkers();
+
+  let viewRadius = 0;
+  for (const body of shown) {
+    const pos = body.community?.position;
+    if (!pos) continue;
+    viewRadius = Math.max(viewRadius, displayPoint(pos, origin, scale).length());
+  }
+
+  for (const body of shown) {
+    const orbit = orbitCircle(system, body, origin, scale, viewRadius);
+    if (!orbit) continue;
+    markerRoot.add(orbit);
+    orbits.push(orbit);
+  }
 
   for (const body of shown) {
     const pos = body.community?.position;
@@ -198,7 +273,7 @@ function renderSystem() {
   if (star) sunLight.position.copy(star.position);
 
   const focusNote = focus ? ` Focused on ${focus.name} and locations whose community parent is ${focus.name}.` : "";
-  noteEl.textContent = `${system.name}: ${bodies.length} listed items.${focusNote} Markers use community meter positions, scaled for display. Marker colors are display labels, not RSI artwork. Bodies without a community position stay in the list and are not placed in the view.`;
+  noteEl.textContent = `${system.name}: ${bodies.length} listed items.${focusNote} Markers and orbit circles use community meter positions, scaled for display. Each circle is centered on the parent and passes through the body. Marker colors are display labels, not RSI artwork. Bodies without a community position stay in the list and are not placed in the view.`;
   renderList(bodies);
   if (selectedId) {
     const selected = system.bodies.find((body) => body.id === selectedId);
