@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Star Citizen system map</title>
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="/sc-3d-map/assets/index-CF6F1zKA.js"></script>
-    <link rel="stylesheet" crossorigin href="/sc-3d-map/assets/index-DTrzPj80.css">
+    <script type="module" crossorigin src="/sc-3d-map/assets/index-D8YGXsRC.js"></script>
+    <link rel="stylesheet" crossorigin href="/sc-3d-map/assets/index-S-JWjj9b.css">
   </head>
   <body>
     <div id="app">
@@ -35,6 +35,12 @@
             <label><input id="show-outposts" type="checkbox" /> Outposts and facilities</label>
             <label><input id="show-hidden" type="checkbox" /> Hidden community locations</label>
             <label><input id="show-minor" type="checkbox" /> Asteroids and points of interest</label>
+          </div>
+          <div class="legend" aria-label="Marker icons">
+            <p><span class="marker-icon marker-station" aria-hidden="true"></span> Station</p>
+            <p><span class="marker-icon marker-poi" aria-hidden="true"></span> Point of interest</p>
+            <p><span class="marker-icon marker-qt" aria-hidden="true"></span> Quantum-valid asteroid</p>
+            <p class="muted">Guild hall hubs are not a location type in this map data, so no guild hall icon is assigned.</p>
           </div>
           <div id="list" class="list" role="listbox" aria-label="Locations"></div>
         </aside>
